@@ -100,7 +100,7 @@ footer{font:11px Arial,sans-serif;letter-spacing:.12em;text-align:center;color:#
  <div class="rsvp-wrap">
   <p class="section-kicker">Sua presença faz diferença</p>
   <h2>Confirme sua presença</h2>
-  <p>Preencha os campos abaixo. Sua confirmação será enviada diretamente pelo WhatsApp.</p>
+  <p>Preencha os campos abaixo para registrar sua resposta. Sandy receberá uma notificação automática pelo Telegram.</p>
   <form id="rsvpForm">
    <label for="nome">Nome completo</label><input id="nome" name="nome" placeholder="Digite seu nome" autocomplete="name" required>
    <label for="email">E-mail</label><input id="email" name="email" type="email" placeholder="seuemail@exemplo.com" autocomplete="email" required>
@@ -127,7 +127,7 @@ footer{font:11px Arial,sans-serif;letter-spacing:.12em;text-align:center;color:#
    </div>
    <label for="mensagemAniversariante">Mensagem para a aniversariante (opcional)</label>
    <textarea id="mensagemAniversariante" name="mensagemAniversariante" rows="3" placeholder="Deixe uma mensagem para Sandy..."></textarea>
-   <button class="submit" type="submit">Enviar confirmação pelo WhatsApp</button>
+   <button class="submit" type="submit">Enviar confirmação</button>
   </form>
   <p id="feedback" role="status"></p>
  </div>
@@ -171,24 +171,40 @@ qtdAcompanhantes.addEventListener('change', atualizarCamposAcompanhantes);
 atualizarCamposAcompanhantes();
 atualizarVisibilidade();
 
-document.getElementById('rsvpForm').addEventListener('submit',function(e){
+document.getElementById('rsvpForm').addEventListener('submit', async function(e){
  e.preventDefault();
  const nome = document.getElementById('nome').value.trim();
  const email = document.getElementById('email').value.trim();
- const resposta = respostaEl.value;
- const mensagemPessoal = document.getElementById('mensagemAniversariante').value.trim();
- const telefone = '5579996065112';
+ const presenca = respostaEl.value;
+ const mensagem = document.getElementById('mensagemAniversariante').value.trim();
  let acompanhantes = [];
- if (resposta === 'Sim, estarei presente' && temAcompanhante.value === 'sim') {
-  acompanhantes = [...camposAcompanhantes.querySelectorAll('input')].map(input => input.value.trim());
+ if (presenca === 'Sim, estarei presente' && temAcompanhante.value === 'sim') {
+  acompanhantes = [...camposAcompanhantes.querySelectorAll('input')].map(input => input.value.trim()).filter(Boolean);
  }
- const textoAcompanhantes = acompanhantes.length
-  ? acompanhantes.map((nome, i) => `${i + 1}. ${nome}`).join('\n')
-  : (resposta === 'Sim, estarei presente' ? 'Nenhum' : 'Não se aplica');
- const texto = `CONFIRMAÇÃO DE PRESENÇA - ANIVERSÁRIO DA SANDY\nNome: ${nome}\nE-mail: ${email}\nResposta: ${resposta}\nAcompanhantes:\n${textoAcompanhantes}\nMensagem para Sandy: ${mensagemPessoal || 'Não informada'}`;
- document.getElementById('feedback').textContent='Abrindo o WhatsApp com os dados da confirmação. Toque em Enviar para encaminhar à Sandy.';
- window.open(`https://wa.me/${telefone}?text=${encodeURIComponent(texto)}`,'_blank','noopener');
-});
+ const feedback = document.getElementById('feedback');
+ const botao = this.querySelector('button[type="submit"]');
+ const payload = { nome, email, presenca, acompanhantes, mensagem };
+ botao.disabled = true;
+ botao.textContent = 'ENVIANDO...';
+ feedback.textContent = 'Enviando sua confirmação. Aguarde...';
+ try {
+  await fetch('https://script.google.com/macros/s/AKfycbzgTWi_Wae5wh84TmHOB4BSr8tMeAK3M_uZNQvgKY4dM0Sk7Ox3tozujoqBtI2Wv9JNdw/exec', {
+   method: 'POST',
+   mode: 'no-cors',
+   headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+   body: JSON.stringify(payload)
+  });
+  feedback.textContent = 'Obrigado! Sua resposta foi enviada. Sandy receberá a confirmação pelo Telegram.';
+  this.reset();
+  camposAcompanhantes.innerHTML = '';
+  atualizarVisibilidade();
+ } catch (erro) {
+  feedback.textContent = 'Não foi possível enviar agora. Verifique sua conexão e tente novamente.';
+ } finally {
+  botao.disabled = false;
+  botao.textContent = 'ENVIAR CONFIRMAÇÃO';
+ }
+});;
 </script>
 </body>
 </html>
