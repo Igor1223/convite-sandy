@@ -92,7 +92,7 @@ function doPost(e) {
       mensagem || "Nenhuma mensagem",
       "━━━━━━━━━━━━━━━━━━",
       "📅 Evento: 11/01/2027"
-    ].join("\\n");
+    ].join("\n");
     const tg = UrlFetchApp.fetch("https://api.telegram.org/bot" + token + "/sendMessage", {
       method: "post",
       contentType: "application/json",
