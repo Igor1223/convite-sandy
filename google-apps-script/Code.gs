@@ -10,8 +10,10 @@
  */
 const SHEET_NAME = "Confirmacoes";
 
-function configureTelegram(token) {
-  if (!token || String(token).indexOf(":") < 1) throw new Error("Token inválido.");
+function configureTelegram() {
+  const props = PropertiesService.getScriptProperties();
+  const token = props.getProperty("TELEGRAM_BOT_TOKEN");
+  if (!token || String(token).indexOf(":") < 1) throw new Error("Cadastre TELEGRAM_BOT_TOKEN nas propriedades do script antes.");
   const response = UrlFetchApp.fetch("https://api.telegram.org/bot" + token + "/getUpdates");
   const result = JSON.parse(response.getContentText());
   if (!result.ok) throw new Error("Telegram não aceitou o token: " + (result.description || ""));
@@ -25,10 +27,7 @@ function configureTelegram(token) {
     }
   }
   if (!chatId) throw new Error("Não encontrei a mensagem /start. Abra o bot e envie /start novamente; depois execute esta função.");
-  PropertiesService.getScriptProperties().setProperties({
-    TELEGRAM_BOT_TOKEN: String(token).trim(),
-    TELEGRAM_CHAT_ID: chatId
-  }, true);
+  props.setProperty("TELEGRAM_CHAT_ID", chatId);
   return "Telegram configurado com sucesso. Chat ID salvo nas propriedades privadas.";
 }
 
