@@ -17,10 +17,10 @@ button,input,select{font:inherit}
 .frame:before,.frame:after{content:"";position:absolute;width:45px;height:45px;background:#fff}
 .frame:before{top:-2px;left:-2px;border-right:1.5px solid #242424;border-bottom:1.5px solid #242424;border-bottom-right-radius:30px}
 .frame:after{bottom:-2px;right:-2px;border-left:1.5px solid #242424;border-top:1.5px solid #242424;border-top-left-radius:30px}
-.bow{position:absolute;width:150px;height:auto;aspect-ratio:1404/1536;z-index:2;filter:drop-shadow(0 5px 4px #0002)}
+.bow{position:absolute;width:clamp(125px,24vw,190px);height:auto;aspect-ratio:1404/1536;z-index:2;filter:drop-shadow(0 5px 4px #0002);overflow:visible}
 .bow.top{right:-12px;top:-5px;transform:rotate(8deg)}
 .bow.bottom{left:-18px;bottom:-8px;transform:rotate(188deg)}
-.bow img{width:100%;height:100%;object-fit:contain;display:block}
+.bow img{width:100%;height:auto;aspect-ratio:1404/1536;object-fit:contain;display:block;max-width:none}
 .daisy{display:inline-block;color:#d2bd24;font-size:19px;vertical-align:middle;margin:0 5px}
 .eyebrow{font:12px Arial,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
 h1{font-size:clamp(54px,13vw,76px);line-height:.95;margin:0;font-weight:600;letter-spacing:.015em}
@@ -51,7 +51,7 @@ input,select{width:100%;padding:14px 13px;border:1px solid #d8d5cf;background:wh
 .submit{width:100%;border:0;background:#080808;color:white;padding:16px;margin-top:22px;cursor:pointer;letter-spacing:.12em;text-transform:uppercase;font:12px Arial,sans-serif}
 #feedback{min-height:24px;margin-top:14px;color:#333}
 footer{font:11px Arial,sans-serif;letter-spacing:.12em;text-align:center;color:#777;padding:20px}
-@media(max-width:420px){.invite{min-height:700px;padding-left:20px;padding-right:20px}.frame{inset:17px}.bow{width:125px;height:92px}.actions{gap:5px}.action{font-size:15px}.circle{width:66px;height:66px}.date{margin-bottom:52px}.age{margin-bottom:48px}.detail-grid{grid-template-columns:1fr}}
+@media(max-width:420px){.invite{min-height:700px;padding-left:20px;padding-right:20px}.frame{inset:17px}.bow{width:clamp(125px,24vw,190px);height:auto;aspect-ratio:1404/1536}.actions{gap:5px}.action{font-size:15px}.circle{width:66px;height:66px}.date{margin-bottom:52px}.age{margin-bottom:48px}.detail-grid{grid-template-columns:1fr}}
 
 .birthday-portrait{width:min(100%,300px);margin:20px auto 24px}.birthday-portrait img{display:block;width:100%;max-height:390px;object-fit:cover;object-position:center 35%;border:7px solid #fff;outline:1px solid #dedbd5;box-shadow:0 12px 35px #00000018}.birthday-portrait figcaption{font:italic 13px Georgia,serif;color:#777;margin-top:12px}.gift-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;text-align:left}.gift-card{background:#fff;border:1px solid var(--line);overflow:hidden}.gift-photos{display:flex;gap:5px;height:170px;padding:7px;background:#faf9f6;align-items:center;justify-content:center}.gift-photos img{width:100%;height:100%;object-fit:contain;min-width:0}.gift-card:has(.gift-photos img:nth-child(2)) .gift-photos img{width:50%}.gift-card:has(.gift-photos img:nth-child(3)) .gift-photos img{width:33.33%}.gift-copy{padding:14px}.gift-copy h3{font-size:19px;margin:0 0 7px}.gift-copy p{font:13px/1.5 Arial,sans-serif;color:#666;margin:0 0 8px}.gift-copy small{font:10px Arial,sans-serif;color:#999;letter-spacing:.04em}@media(max-width:500px){.gift-cards{grid-template-columns:1fr}.gift-photos{height:190px}.birthday-portrait{width:min(100%,270px)}}
 
