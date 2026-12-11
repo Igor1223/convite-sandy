@@ -56,6 +56,55 @@ footer{font:11px Arial,sans-serif;letter-spacing:.12em;text-align:center;color:#
 .birthday-portrait{width:min(100%,300px);margin:20px auto 24px}.birthday-portrait img{display:block;width:100%;max-height:390px;object-fit:cover;object-position:center 35%;border:7px solid #fff;outline:1px solid #dedbd5;box-shadow:0 12px 35px #00000018}.birthday-portrait figcaption{font:italic 13px Georgia,serif;color:#777;margin-top:12px}.gift-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;text-align:left}.gift-card{background:#fff;border:1px solid var(--line);overflow:hidden}.gift-photos{display:flex;gap:5px;height:170px;padding:7px;background:#faf9f6;align-items:center;justify-content:center}.gift-photos img{width:100%;height:100%;object-fit:contain;min-width:0}.gift-card:has(.gift-photos img:nth-child(2)) .gift-photos img{width:50%}.gift-card:has(.gift-photos img:nth-child(3)) .gift-photos img{width:33.33%}.gift-copy{padding:14px}.gift-copy h3{font-size:19px;margin:0 0 7px}.gift-copy p{font:13px/1.5 Arial,sans-serif;color:#666;margin:0 0 8px}.gift-copy small{font:10px Arial,sans-serif;color:#999;letter-spacing:.04em}@media(max-width:500px){.gift-cards{grid-template-columns:1fr}.gift-photos{height:190px}.birthday-portrait{width:min(100%,270px)}}
 
 .gift-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;text-align:left}.gift-card{background:#fff;border:1px solid var(--line);overflow:hidden;box-shadow:0 8px 24px #00000008}.gift-photos{display:flex;gap:6px;height:190px;padding:8px;background:#faf9f6;align-items:center;justify-content:center}.gift-photos img{width:100%;height:100%;object-fit:contain;min-width:0}.gift-card:has(.gift-photos img:nth-child(2)) .gift-photos img{width:50%}.gift-card:has(.gift-photos img:nth-child(3)) .gift-photos img{width:33.33%}.gift-copy{padding:15px}.gift-copy h3{font-size:20px;margin:0 0 7px}.gift-copy p{font:13px/1.55 Arial,sans-serif;color:#666;margin:0 0 8px}.gift-copy small{font:10px Arial,sans-serif;color:#999;letter-spacing:.04em}@media(max-width:500px){.gift-cards{grid-template-columns:1fr}.gift-photos{height:205px}}
+
+/* Ajustes responsivos: celulares, tablets e computadores */
+html, body { width:100%; min-height:100%; overflow-x:hidden; }
+img, svg { max-width:100%; }
+.hero { min-height:100svh; min-height:100dvh; padding:clamp(14px,3vw,32px); }
+.invite { width:min(100%,520px); min-height:760px; height:auto; padding:clamp(76px,10vw,92px) clamp(18px,5vw,30px) clamp(58px,8vw,72px); }
+.invite > :not(.frame):not(.bow) { position:relative; z-index:3; max-width:100%; }
+.bow { pointer-events:none; max-width:34vw; }
+.bow.top { right:-8px; top:-4px; }
+.bow.bottom { left:-12px; bottom:-6px; }
+.birthday-portrait img { height:auto; }
+.detail-grid, .gift-cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.detail, .gift-card, .invite { min-width:0; }
+.rsvp-wrap, .details-inner { width:100%; }
+input, select, textarea, button { max-width:100%; }
+@media (max-width:600px) {
+ .hero { padding:12px; align-items:start; }
+ .invite { width:100%; min-height: min(760px, calc(100svh - 24px)); min-height:760px; padding:92px 18px 68px; }
+ .bow { width:clamp(88px,27vw,125px); height:auto; }
+ .bow.top { right:-7px; top:-2px; }
+ .bow.bottom { left:-9px; bottom:-5px; }
+ .eyebrow { font-size:clamp(9px,2.7vw,12px); letter-spacing:.2em; }
+ h1 { font-size:clamp(48px,13vw,72px); }
+ .age { font-size:clamp(19px,5vw,25px); margin-bottom:42px; }
+ .date { font-size:clamp(22px,6vw,32px); margin-bottom:46px; }
+ .actions { gap:clamp(4px,2vw,10px); }
+ .action { font-size:clamp(12px,3.6vw,16px); overflow-wrap:anywhere; }
+ .circle { width:clamp(54px,17vw,70px); height:clamp(54px,17vw,70px); }
+ .circle svg { width:clamp(27px,9vw,36px); height:clamp(27px,9vw,36px); }
+ .hint { margin-top:34px; }
+ .details, .rsvp { padding:54px 16px 64px; }
+ h2 { font-size:clamp(27px,7vw,34px); }
+ .detail-grid, .gift-cards { grid-template-columns:1fr; }
+ .detail { padding:21px; }
+ .gift-photos { height:clamp(170px,55vw,220px); }
+ .birthday-portrait { width:min(78vw,270px); }
+ .rsvp-wrap { max-width:100%; }
+ .rsvp p { overflow-wrap:anywhere; }
+}
+@media (max-width:360px) {
+ .invite { padding-left:14px; padding-right:14px; }
+ .actions { gap:3px; }
+ .action { font-size:12px; }
+ .circle { width:52px; height:52px; }
+}
+@media (max-height:650px) and (min-width:601px) {
+ .hero { align-items:start; }
+ .invite { min-height:760px; }
+}
 </style>
 </head>
 <body>
@@ -135,6 +184,17 @@ footer{font:11px Arial,sans-serif;letter-spacing:.12em;text-align:center;color:#
 </main>
 <footer>COM CARINHO, SANDY · 16.01.2027</footer>
 <script>
+// Sempre abrir o convite na página principal, mesmo se o navegador
+// guardar um link/posição anterior na seção de presentes.
+(function () {
+  if (window.location.hash) {
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  }
+  window.addEventListener("pageshow", function () {
+    if (!window.location.hash) window.scrollTo(0, 0);
+  });
+})();
+
 const respostaEl = document.getElementById('resposta');
 const acompanhanteArea = document.getElementById('acompanhanteArea');
 const temAcompanhante = document.getElementById('temAcompanhante');
