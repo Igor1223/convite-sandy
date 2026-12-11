@@ -75,12 +75,23 @@ function doPost(e) {
     const chatId = props.getProperty("TELEGRAM_CHAT_ID");
     if (!token || !chatId) throw new Error("Telegram ainda não configurado. Execute configureTelegram() primeiro.");
     const texto = [
-      "🎉 NOVA CONFIRMAÇÃO — ANIVERSÁRIO DA SANDY",
-      "Nome: " + nome,
-      "E-mail: " + email,
-      "Presença: " + presenca,
-      "Acompanhantes: " + (acompanhantes || "Nenhum"),
-      "Mensagem: " + (mensagem || "Não informada")
+      "🎀 CONFIRMAÇÃO DE PRESENÇA",
+      "🎂 Aniversário da Sandy • 23 anos",
+      "━━━━━━━━━━━━━━━━━━",
+      "👤 CONVIDADO",
+      nome,
+      "✉️ E-mail: " + email,
+      "",
+      "📌 PRESENÇA",
+      presenca,
+      "",
+      "👥 ACOMPANHANTE(S)",
+      acompanhantes || "Nenhum",
+      "",
+      "💌 MENSAGEM PARA SANDY",
+      mensagem || "Nenhuma mensagem",
+      "━━━━━━━━━━━━━━━━━━",
+      "📅 Evento: 11/01/2027"
     ].join("\\n");
     const tg = UrlFetchApp.fetch("https://api.telegram.org/bot" + token + "/sendMessage", {
       method: "post",
