@@ -1,9 +1,36 @@
 /**
- * Backend de confirmacoes do convite da Sandy.
- * Execute setup() uma vez no editor do Apps Script.
- * Depois publique como Aplicativo da Web: executar como voce; acesso: qualquer pessoa.
+ * Confirmações do convite da Sandy + notificação Telegram.
+ * Segredos ficam nas Script Properties, nunca no GitHub.
+ *
+ * CONFIGURAÇÃO:
+ * 1) No editor do Apps Script, execute configureTelegram("TOKEN_NOVO_DO_BOT")
+ *    usando o token diretamente no editor (não publique esse valor no código).
+ * 2) Execute setup() para criar a planilha.
+ * 3) Publique como Aplicativo da Web: executar como você; acesso: qualquer pessoa.
  */
 const SHEET_NAME = "Confirmacoes";
+
+function configureTelegram(token) {
+  if (!token || String(token).indexOf(":") < 1) throw new Error("Token inválido.");
+  const response = UrlFetchApp.fetch("https://api.telegram.org/bot" + token + "/getUpdates");
+  const result = JSON.parse(response.getContentText());
+  if (!result.ok) throw new Error("Telegram não aceitou o token: " + (result.description || ""));
+  const updates = result.result || [];
+  let chatId = null;
+  for (let i = updates.length - 1; i >= 0; i--) {
+    const msg = updates[i].message || updates[i].edited_message || updates[i].channel_post;
+    if (msg && msg.chat && msg.from && msg.from.is_bot !== true) {
+      chatId = String(msg.chat.id);
+      break;
+    }
+  }
+  if (!chatId) throw new Error("Não encontrei a mensagem /start. Abra o bot e envie /start novamente; depois execute esta função.");
+  PropertiesService.getScriptProperties().setProperties({
+    TELEGRAM_BOT_TOKEN: String(token).trim(),
+    TELEGRAM_CHAT_ID: chatId
+  }, true);
+  return "Telegram configurado com sucesso. Chat ID salvo nas propriedades privadas.";
+}
 
 function setup() {
   const props = PropertiesService.getScriptProperties();
@@ -19,7 +46,7 @@ function setup() {
   let sheet = ss.getSheetByName(SHEET_NAME);
   if (!sheet) sheet = ss.insertSheet(SHEET_NAME);
   if (sheet.getLastRow() === 0) {
-    sheet.appendRow(["Data e hora", "Nome", "E-mail", "Presenca", "Acompanhantes", "Mensagem"]);
+    sheet.appendRow(["Data e hora", "Nome", "E-mail", "Presença", "Acompanhantes", "Mensagem"]);
     sheet.setFrozenRows(1);
     sheet.getRange(1, 1, 1, 6).setFontWeight("bold");
     sheet.autoResizeColumns(1, 6);
@@ -36,17 +63,45 @@ function doPost(e) {
     const nome = String(data.nome || "").trim();
     const email = String(data.email || "").trim();
     const presenca = String(data.presenca || "").trim();
-    if (!nome || !email || !presenca) throw new Error("Dados obrigatorios ausentes.");
-    const acompanhantes = Array.isArray(data.acompanhantes) ? data.acompanhantes.map(x => String(x).trim()).filter(Boolean).join(", ") : "";
+    if (!nome || !email || !presenca) throw new Error("Dados obrigatórios ausentes.");
+    const acompanhantes = Array.isArray(data.acompanhantes)
+      ? data.acompanhantes.map(x => String(x).trim()).filter(Boolean).join(", ")
+      : "";
+    const mensagem = String(data.mensagem || "").trim();
     const ss = SpreadsheetApp.openById(id);
     const sheet = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
-    sheet.appendRow([new Date(), nome, email, presenca, acompanhantes, String(data.mensagem || "").trim()]);
-    return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+    sheet.appendRow([new Date(), nome, email, presenca, acompanhantes, mensagem]);
+
+    const token = props.getProperty("TELEGRAM_BOT_TOKEN");
+    const chatId = props.getProperty("TELEGRAM_CHAT_ID");
+    if (!token || !chatId) throw new Error("Telegram ainda não configurado. Execute configureTelegram() primeiro.");
+    const texto = [
+      "🎉 NOVA CONFIRMAÇÃO — ANIVERSÁRIO DA SANDY",
+      "Nome: " + nome,
+      "E-mail: " + email,
+      "Presença: " + presenca,
+      "Acompanhantes: " + (acompanhantes || "Nenhum"),
+      "Mensagem: " + (mensagem || "Não informada")
+    ].join("\\n");
+    const tg = UrlFetchApp.fetch("https://api.telegram.org/bot" + token + "/sendMessage", {
+      method: "post",
+      contentType: "application/json",
+      payload: JSON.stringify({ chat_id: chatId, text: texto }),
+      muteHttpExceptions: true
+    });
+    const tgResult = JSON.parse(tg.getContentText());
+    if (!tgResult.ok) throw new Error("A confirmação foi salva, mas o Telegram retornou: " + (tgResult.description || "erro"));
+    return json_({ ok: true });
   } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err.message || err) })).setMimeType(ContentService.MimeType.JSON);
+    return json_({ ok: false, error: String(err.message || err) });
   }
 }
 
 function doGet() {
   return ContentService.createTextOutput("Serviço de confirmação da Sandy ativo.");
+}
+
+function json_(data) {
+  return ContentService.createTextOutput(JSON.stringify(data))
+    .setMimeType(ContentService.MimeType.JSON);
 }
