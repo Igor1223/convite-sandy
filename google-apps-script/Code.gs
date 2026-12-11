@@ -91,7 +91,7 @@ function doPost(e) {
       "💌 MENSAGEM PARA SANDY",
       mensagem || "Nenhuma mensagem",
       "━━━━━━━━━━━━━━━━━━",
-      "📅 Evento: 11/01/2027"
+      "📅 Evento: 16/01/2027"
     ].join("\n");
     const tg = UrlFetchApp.fetch("https://api.telegram.org/bot" + token + "/sendMessage", {
       method: "post",
