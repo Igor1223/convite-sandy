@@ -149,6 +149,19 @@ input, select, textarea, button { max-width:100%; }
   .bow.bottom { width: 88px !important; left: -5px !important; bottom: -10px !important; }
 }
 
+
+/* Laços superior e inferior com a mesma escala no celular */
+@media (max-width: 600px) {
+  .bow,
+  .bow.bottom {
+    width: clamp(125px, 24vw, 190px) !important;
+  }
+  .bow.bottom {
+    left: -12px !important;
+    bottom: -18px !important;
+  }
+}
+
 </style>
 </head>
 <body>
